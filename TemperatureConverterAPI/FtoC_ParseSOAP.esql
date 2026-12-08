@@ -1,0 +1,26 @@
+CREATE COMPUTE MODULE FtoC_ParseSOAP
+
+	DECLARE soapenv NAMESPACE 'http://schemas.xmlsoap.org/soap/envelope/';
+	DECLARE tns     NAMESPACE 'http://TemperatureConverter';
+
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- If the HTTP Request node did not auto-parse the response into XMLNSC
+		-- (e.g. domain was left as BLOB), force a parse now.
+		IF InputRoot.XMLNSC IS NULL THEN
+			CREATE LASTCHILD OF InputRoot DOMAIN('XMLNSC') PARSE(InputRoot.BLOB.BLOB);
+		END IF;
+
+		-- Navigate to TemperatureInC using declared namespace prefixes
+		DECLARE tempInC DECIMAL
+			FIELDVALUE(InputRoot.XMLNSC.soapenv:Envelope.soapenv:Body.tns:FtoCResponse.TemperatureInC);
+
+		-- Build the JSON REST response
+		SET OutputRoot.Properties = InputRoot.Properties;
+		CREATE LASTCHILD OF OutputRoot DOMAIN 'JSON';
+		CREATE FIELD OutputRoot.JSON.Data;
+		SET OutputRoot.JSON.Data.temperatureInC = CAST(tempInC AS FLOAT);
+
+		RETURN TRUE;
+	END;
+END MODULE;

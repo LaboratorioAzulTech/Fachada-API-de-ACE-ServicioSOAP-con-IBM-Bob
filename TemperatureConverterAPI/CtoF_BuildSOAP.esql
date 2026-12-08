@@ -1,0 +1,29 @@
+CREATE COMPUTE MODULE CtoF_BuildSOAP
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- Preserve HTTP input headers for outbound request
+		SET OutputRoot.Properties = InputRoot.Properties;
+
+		-- Set the SOAPAction HTTP header required by the TemperatureConverter SOAP service
+		SET OutputRoot.HTTPRequestHeader."SOAPAction" = '"http://TemperatureConverter/CtoF"';
+		SET OutputRoot.HTTPRequestHeader."Content-Type" = 'text/xml; charset=utf-8';
+
+		-- Read the temperature value from the JSON REST request body
+		DECLARE tempInC DECIMAL CAST(InputRoot.JSON.Data.temperatureInC AS DECIMAL);
+
+		-- Build the SOAP 1.1 envelope as an XML string and parse it into XMLNSC
+		DECLARE soapXml CHARACTER
+			'<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://TemperatureConverter">'
+			|| '<soapenv:Header/>'
+			|| '<soapenv:Body>'
+			|| '<tns:CtoF>'
+			|| '<TemperatureInC>' || CAST(tempInC AS CHARACTER) || '</TemperatureInC>'
+			|| '</tns:CtoF>'
+			|| '</soapenv:Body>'
+			|| '</soapenv:Envelope>';
+
+		CREATE LASTCHILD OF OutputRoot DOMAIN('XMLNSC') PARSE(CAST(soapXml AS BLOB CCSID 1208));
+
+		RETURN TRUE;
+	END;
+END MODULE;

@@ -1,0 +1,153 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TemperatureConverterAPI",
+    "description": "TemperatureConverterAPI exposes a REST facade over the TemperatureConverter SOAP service. Provides operations to convert Celsius to Fahrenheit and Fahrenheit to Celsius.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/temperatureconverterapi/v1"
+    }
+  ],
+  "paths": {
+    "/ctof": {
+      "post": {
+        "operationId": "convertCtoF",
+        "summary": "Convert Celsius to Fahrenheit",
+        "description": "Accepts a temperature value in Celsius and returns the equivalent in Fahrenheit by invoking the TemperatureConverter SOAP service.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CtoFRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conversion successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CtoFResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/ftoc": {
+      "post": {
+        "operationId": "convertFtoC",
+        "summary": "Convert Fahrenheit to Celsius",
+        "description": "Accepts a temperature value in Fahrenheit and returns the equivalent in Celsius by invoking the TemperatureConverter SOAP service.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FtoCRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conversion successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FtoCResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CtoFRequest": {
+        "type": "object",
+        "required": ["temperatureInC"],
+        "properties": {
+          "temperatureInC": {
+            "type": "number",
+            "description": "Temperature value in Celsius.",
+            "example": 100
+          }
+        }
+      },
+      "CtoFResponse": {
+        "type": "object",
+        "properties": {
+          "temperatureInF": {
+            "type": "number",
+            "description": "Temperature value in Fahrenheit.",
+            "example": 212
+          }
+        }
+      },
+      "FtoCRequest": {
+        "type": "object",
+        "required": ["temperatureInF"],
+        "properties": {
+          "temperatureInF": {
+            "type": "number",
+            "description": "Temperature value in Fahrenheit.",
+            "example": 212
+          }
+        }
+      },
+      "FtoCResponse": {
+        "type": "object",
+        "properties": {
+          "temperatureInC": {
+            "type": "number",
+            "description": "Temperature value in Celsius.",
+            "example": 100
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code.",
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error description.",
+            "example": "The 'temperatureInC' field is required."
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "The request was malformed or failed validation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
